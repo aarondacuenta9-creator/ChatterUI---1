@@ -8,6 +8,7 @@ import { Storage } from '@lib/constants/storageKeys'
 import { createMMKVStorage } from '@lib/storage/MMKV'
 
 import en from './locales/en'
+import es from './locales/es.json'
 import id from './locales/id'
 import ru from './locales/ru'
 import zh from './locales/zh'
@@ -27,6 +28,11 @@ export const supportedLanguages: Language[] = [
         id: 'en',
         translation: en,
         label: 'English',
+    },
+    {
+        id: 'es',
+        translation: es,
+        label: 'Español',
     },
     {
         id: 'zh',
