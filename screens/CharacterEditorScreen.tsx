@@ -5,7 +5,7 @@ import { ImageBackground } from 'expo-image'
 import { Redirect, useNavigation, useRouter, usePreventRemove } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useShallow } from 'zustand/react/shallow'
@@ -30,7 +30,13 @@ import { useAvatarViewerStore } from '@lib/state/components/AvatarViewer'
 import { Logger } from '@lib/state/Logger'
 import { Theme } from '@lib/theme/ThemeManager'
 
-const profileKeys = ['Apariencia', 'Edad', 'Género', 'Personalidad']
+const profileKeys = ['Género', 'Edad', 'Apariencia', 'Personalidad', 'Gustos', 'Trasfondo']
+
+const genders = [
+    ['Masculino', '♂\uFE0E', '#007BAF'],
+    ['Femenino', '♀\uFE0E', '#C00018'],
+    ['No binario', '⌀', '#4CAF00'],
+]
 
 const parseProfile = (text: string) => {
     const result: Record<string, string> = {}
@@ -106,6 +112,17 @@ const CharacterEditorScreen = () => {
             .join('\n')
         updateCardDraft({ ...cardDraft, personality })
     }
+    const field = (label: string, key: string, lines: number, placeholder?: string) => (
+        <ThemedTextInput
+            label={label}
+            placeholder={placeholder}
+            multiline
+            numberOfLines={lines}
+            viewStyle={styles.input}
+            value={profile[key] ?? ''}
+            onChangeText={(text) => setProfile(key, text)}
+        />
+    )
 
     const handleSaveCharacterCard = async () => {
         if (!cardDraft || !characterId) return
@@ -313,145 +330,78 @@ const CharacterEditorScreen = () => {
 
                 {cardDraft && (
                     <KeyboardAwareScrollView
+                        key={step}
                         bottomOffset={16}
                         showsVerticalScrollIndicator={false}
                         keyboardShouldPersistTaps="always"
-                        contentContainerStyle={{ rowGap: 8, paddingBottom: 24 }}>
-                        <View style={styles.characterHeader}>
-                            <ContextMenu placement="right">
-                                <ContextMenu.Trigger>
-                                    <Avatar
-                                        targetImage={Characters.getCardImageUri(
-                                            selectedCard?.image_id ?? -1
+                        contentContainerStyle={{ flexGrow: 1, rowGap: 8, paddingBottom: 24 }}>
+                        {step === 0 ? (
+                            <>
+                                <View style={[styles.input, styles.row]}>
+                                    <TouchableOpacity onPress={() => setShowViewer(true)}>
+                                        <Avatar
+                                            targetImage={Characters.getCardImageUri(
+                                                selectedCard?.image_id ?? -1
+                                            )}
+                                            style={styles.portrait}
+                                        />
+                                    </TouchableOpacity>
+                                    <View style={{ flex: 1, rowGap: 8, justifyContent: 'center' }}>
+                                        <ThemedButton variant="secondary" iconName="upload" label="Subir imagen de perfil" onPress={handleImportImage} />
+                                        <ThemedButton variant="secondary" iconName="picture" label="Subir fondo" onPress={() => Characters.actions.importCardBackground(characterId)} />
+                                        <Text style={{ color: color.text._500, textAlign: 'center' }}>El fondo solo se ve en el chat</Text>
+                                        {!!backgroundImage && (
+                                            <ThemedButton variant="secondary" iconName="delete" label="Quitar fondo" onPress={() => Characters.actions.deleteCardBackground(characterId)} />
                                         )}
-                                        style={styles.avatar}
-                                    />
-                                    <AntDesign
-                                        name="edit"
-                                        color={color.text._100}
-                                        style={styles.editHover}
-                                    />
-                                </ContextMenu.Trigger>
-                                <ContextMenu.Body>
-                                    <ContextMenu.Button
-                                        label={t('character.editor.actions.changeImage')}
-                                        icon="picture"
-                                        closeOnPress={false}
-                                        onPress={(close) => {
-                                            close()
-                                            handleImportImage()
-                                        }}
-                                    />
-                                    <ContextMenu.Button
-                                        label={t('character.editor.actions.changeBackground')}
-                                        icon="picture"
-                                        closeOnPress={false}
-                                        onPress={async (close) => {
-                                            close()
-                                            await Characters.actions.importCardBackground(
-                                                characterId
-                                            )
-                                        }}
-                                    />
-                                    <ContextMenu.Button
-                                        label={t('character.editor.actions.viewImage')}
-                                        icon="search"
-                                        closeOnPress={false}
-                                        onPress={(close) => {
-                                            close()
-                                            setShowViewer(true)
-                                        }}
-                                    />
-                                    <ContextMenu.Button
-                                        label={t('character.editor.dialogs.deleteImage.confirm')}
-                                        icon="delete"
-                                        closeOnPress={false}
-                                        onPress={(close) => {
-                                            close()
-                                            handleDeleteImage()
-                                        }}
-                                        variant="warning"
-                                    />
-                                    <ContextMenu.Button
-                                        hidden={!backgroundImage}
-                                        label={t('character.editor.actions.removeBackground')}
-                                        icon="delete"
-                                        closeOnPress={false}
-                                        onPress={(close) => {
-                                            close()
-                                            if (backgroundImage)
-                                                Characters.actions.deleteCardBackground(characterId)
-                                        }}
-                                        variant="warning"
-                                    />
-                                </ContextMenu.Body>
-                            </ContextMenu>
-
-                            <View style={styles.characterHeaderInfo}>
-                                <View style={styles.buttonContainer}>
-                                    <ThemedButton
-                                        disabled={!isDirty}
-                                        iconName="save"
-                                        iconSize={20}
-                                        label={t('common.actions.save')}
-                                        onPress={handleSaveCharacterCard}
-                                        variant="secondary"
-                                        level="primary"
-                                    />
+                                    </View>
                                 </View>
-                                <ThemedButton
-                                    variant="secondary"
-                                    iconName="upload"
-                                    label="Subir foto de perfil"
-                                    onPress={handleImportImage}
+                                <View style={[styles.input, styles.row, { alignItems: 'flex-end' }]}>
+                                    <View style={{ flex: 1 }}>
+                                        <ThemedTextInput
+                                            label={`Nombre ${cardDraft.name?.length ?? 0}/100`}
+                                            maxLength={Math.max(100, cardDraft.name?.length ?? 0)}
+                                            value={cardDraft.name}
+                                            onChangeText={(name) => updateCardDraft({ ...cardDraft, name })}
+                                        />
+                                    </View>
+                                    {genders.map(([value, symbol, tint]) => {
+                                        const selected = profile['Género'] === value
+                                        return (
+                                            <TouchableOpacity key={value} style={{ alignItems: 'center', width: 52 }} onPress={() => setProfile('Género', value)}>
+                                                <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: color.text._100, fontSize: 10 }}>{value}</Text>
+                                                <View style={[styles.gender, { borderColor: selected ? tint : color.neutral._400, backgroundColor: selected ? tint + '55' : color.neutral._100 }]}>
+                                                    <Text style={{ color: tint, fontSize: 28 }}>{symbol}</Text>
+                                                </View>
+                                            </TouchableOpacity>
+                                        )
+                                    })}
+                                </View>
+                                <ThemedTextInput
+                                    label={`Descripción ${cardDraft.description?.length ?? 0}/500`}
+                                    maxLength={Math.max(500, cardDraft.description?.length ?? 0)}
+                                    multiline
+                                    numberOfLines={4}
+                                    viewStyle={styles.input}
+                                    value={cardDraft.description}
+                                    onChangeText={(description) => updateCardDraft({ ...cardDraft, description })}
                                 />
                                 <ThemedTextInput
-                                    label={`Nombre  ${cardDraft.name?.length ?? 0}/100`}
-                                    maxLength={Math.max(100, cardDraft.name?.length ?? 0)}
-                                    onChangeText={(mes) => {
-                                        updateCardDraft({
-                                            ...cardDraft,
-                                            name: mes,
-                                        })
-                                    }}
-                                    value={cardDraft?.name}
+                                    label={`Saludo ${cardDraft.first_mes?.length ?? 0}/5000`}
+                                    maxLength={Math.max(5000, cardDraft.first_mes?.length ?? 0)}
+                                    multiline
+                                    numberOfLines={12}
+                                    viewStyle={styles.input}
+                                    value={cardDraft.first_mes}
+                                    onChangeText={(first_mes) => updateCardDraft({ ...cardDraft, first_mes })}
                                 />
-                            </View>
-                        </View>
-
-                        {step === 0 ? (
-                        <>
-                        <ThemedTextInput
-                            scrollEnabled
-                            label={`Descripción  ${cardDraft.description?.length ?? 0}/500 · ${descriptionTokens} tokens`}
-                            maxLength={Math.max(500, cardDraft.description?.length ?? 0)}
-                            multiline
-                            viewStyle={styles.input}
-                            numberOfLines={5}
-                            onChangeText={(mes) => {
-                                updateCardDraft({
-                                    ...cardDraft,
-                                    description: mes,
-                                })
-                            }}
-                            value={cardDraft?.description}
-                        />
-
-                        <ThemedTextInput
-                            label={`Saludo  ${cardDraft.first_mes?.length ?? 0}/5000`}
-                            maxLength={Math.max(5000, cardDraft.first_mes?.length ?? 0)}
-                            multiline
-                            viewStyle={styles.input}
-                            onChangeText={(mes) => {
-                                updateCardDraft({
-                                    ...cardDraft,
-                                    first_mes: mes,
-                                })
-                            }}
-                            value={cardDraft?.first_mes}
-                            numberOfLines={16}
-                        />
-                        <ListEditorSheet
+                                <View style={styles.navRow}>
+                                    <ThemedButton variant="secondary" label="Salir" onPress={() => router.back()} />
+                                    <ThemedButton label="Siguiente" onPress={() => setStep(1)} />
+                                </View>
+                            </>
+                        ) : (
+                            <>
+                                <ListEditorSheet
                             title={t('character.editor.fields.tags')}
                             placeholder={t('character.editor.fields.tagsPlaceholder')}
                             viewStyle={styles.input}
@@ -486,182 +436,17 @@ const CharacterEditorScreen = () => {
                                 })
                             }}
                         />
-                        <ThemedButton
-                            iconName="picture"
-                            variant="secondary"
-                            label="Subir imagen de fondo"
-                            onPress={() => Characters.actions.importCardBackground(characterId)}
-                        />
-                        </>
-                        ) : (
-                        <>
-                        <Text style={{ color: color.text._100, fontSize: 18 }}>Configuración avanzada</Text>
-                        <ThemedTextInput
-                            label="Apariencia"
-                            multiline
-                            viewStyle={styles.input}
-                            numberOfLines={4}
-                            value={profile['Apariencia']}
-                            onChangeText={(text) => setProfile('Apariencia', text)}
-                        />
-                        <ThemedTextInput
-                            label="Edad"
-                            multiline
-                            viewStyle={styles.input}
-                            numberOfLines={1}
-                            value={profile['Edad']}
-                            onChangeText={(text) => setProfile('Edad', text)}
-                        />
-                        <ThemedTextInput
-                            label="Género"
-                            multiline
-                            viewStyle={styles.input}
-                            numberOfLines={1}
-                            value={profile['Género']}
-                            onChangeText={(text) => setProfile('Género', text)}
-                        />
-                        <ThemedTextInput
-                            label="Personalidad"
-                            multiline
-                            viewStyle={styles.input}
-                            numberOfLines={4}
-                            value={profile['Personalidad']}
-                            onChangeText={(text) => setProfile('Personalidad', text)}
-                        />
-                        <ThemedTextInput
-                            label={t('character.editor.fields.scenario')}
-                            multiline
-                            viewStyle={styles.input}
-                            onChangeText={(mes) => {
-                                updateCardDraft({
-                                    ...cardDraft,
-                                    scenario: mes,
-                                })
-                            }}
-                            value={cardDraft?.scenario}
-                            numberOfLines={4}
-                        />
-
-                        <View style={styles.input}>
-                            <View
-                                style={{
-                                    flexDirection: 'row',
-                                    justifyContent: 'space-between',
-                                    paddingBottom: 12,
-                                }}>
-                                <Text style={{ color: color.text._100 }}>
-                                    {t('character.editor.fields.alternateGreeting')}
-                                    {'   '}
-                                    {cardDraft.alternate_greetings.length !== 0 && (
-                                        <Text
-                                            style={{
-                                                color: color.text._100,
-                                            }}>
-                                            {alternateGreetingIndex + 1} /{' '}
-                                            {cardDraft.alternate_greetings.length}
-                                        </Text>
-                                    )}
-                                </Text>
-
-                                <View style={{ flexDirection: 'row', columnGap: 32 }}>
-                                    {cardDraft.alternate_greetings.length > 0 && (
-                                        <IconButton
-                                            iconName="delete"
-                                            iconSize={20}
-                                            level="error"
-                                            onPress={handleConfirmDeleteAlternateGreeting}
-                                        />
-                                    )}
-                                    {cardDraft.alternate_greetings.length > 0 && (
-                                        <IconButton
-                                            onPress={() =>
-                                                setAlternateGreetingIndex(
-                                                    Math.max(alternateGreetingIndex - 1, 0)
-                                                )
-                                            }
-                                            iconName="left"
-                                            iconSize={20}
-                                            disabled={alternateGreetingIndex === 0}
-                                        />
-                                    )}
-                                    {alternateGreetingIndex ===
-                                        cardDraft.alternate_greetings.length - 1 ||
-                                    cardDraft.alternate_greetings.length === 0 ? (
-                                        <IconButton
-                                            onPress={handleAddAlternateGreeting}
-                                            iconName="plus"
-                                            iconSize={20}
-                                        />
-                                    ) : (
-                                        <IconButton
-                                            onPress={() =>
-                                                setAlternateGreetingIndex(
-                                                    Math.min(
-                                                        alternateGreetingIndex + 1,
-                                                        cardDraft.alternate_greetings.length - 1
-                                                    )
-                                                )
-                                            }
-                                            iconName="right"
-                                            iconSize={20}
-                                        />
-                                    )}
+                                {field('Trasfondo (no se muestra en el chat)', 'Trasfondo', 10, 'La historia del personaje. Por ejemplo: fue criado en una familia rica y…')}
+                                {field('Edad', 'Edad', 1)}
+                                {field('Apariencia', 'Apariencia', 4)}
+                                {field('Personalidad', 'Personalidad', 4)}
+                                {field('Gustos', 'Gustos', 3)}
+                                <View style={styles.navRow}>
+                                    <ThemedButton variant="secondary" label="Volver" onPress={() => setStep(0)} />
+                                    <ThemedButton label="Guardar" iconName="save" onPress={handleSaveCharacterCard} />
                                 </View>
-                            </View>
-
-                            {cardDraft.alternate_greetings.length !== 0 ? (
-                                <ThemedTextInput
-                                    multiline
-                                    numberOfLines={16}
-                                    onChangeText={(mes) => {
-                                        const greetings = [...cardDraft.alternate_greetings]
-                                        greetings[alternateGreetingIndex].greeting = mes
-                                        updateCardDraft({
-                                            ...cardDraft,
-                                            alternate_greetings: greetings,
-                                        })
-                                    }}
-                                    value={
-                                        cardDraft?.alternate_greetings?.[alternateGreetingIndex]
-                                            .greeting ?? ''
-                                    }
-                                />
-                            ) : (
-                                <Text
-                                    style={{
-                                        borderColor: color.neutral._400,
-                                        borderWidth: 1,
-                                        borderRadius: 8,
-                                        padding: spacing.m,
-                                        color: color.text._500,
-                                        fontStyle: 'italic',
-                                    }}>
-                                    {t('character.editor.emptyStates.noAlternateGreetings')}
-                                </Text>
-                            )}
-                        </View>
-
-                        <ThemedTextInput
-                            label={t('character.editor.fields.exampleMessages')}
-                            multiline
-                            viewStyle={styles.input}
-                            onChangeText={(mes) => {
-                                updateCardDraft({
-                                    ...cardDraft,
-                                    mes_example: mes,
-                                })
-                            }}
-                            value={cardDraft?.mes_example}
-                            numberOfLines={16}
-                        />
-
-                        </>
+                            </>
                         )}
-                        <ThemedButton
-                            variant="secondary"
-                            label={step === 0 ? 'Siguiente: configuración avanzada' : 'Volver'}
-                            onPress={() => setStep(step === 0 ? 1 : 0)}
-                        />
                     </KeyboardAwareScrollView>
                 )}
             </ImageBackground>
@@ -707,6 +492,11 @@ const useStyles = () => {
             flexDirection: 'row',
             columnGap: 4,
         },
+
+        row: { flexDirection: 'row', columnGap: 8, borderRadius: 8 },
+        portrait: { width: 130, height: 130, borderRadius: borderRadius.xl },
+        gender: { width: 50, height: 50, borderWidth: 2, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+        navRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 'auto', paddingTop: 8 },
 
         avatar: {
             width: 80,
