@@ -30,6 +30,20 @@ import { useAvatarViewerStore } from '@lib/state/components/AvatarViewer'
 import { Logger } from '@lib/state/Logger'
 import { Theme } from '@lib/theme/ThemeManager'
 
+const profileKeys = ['Apariencia', 'Edad', 'Género', 'Personalidad']
+
+const parseProfile = (text: string) => {
+    const result: Record<string, string> = {}
+    let key = 'Personalidad'
+    for (const line of text ? text.split('\n') : []) {
+        const found = profileKeys.find((k) => line.startsWith(k + ':'))
+        if (found) key = found
+        const value = found ? line.slice(found.length + 1).replace(/^ /, '') : line
+        result[key] = key in result ? result[key] + '\n' + value : value
+    }
+    return result
+}
+
 const CharacterEditorScreen = () => {
     const { t } = useTranslation()
     const styles = useStyles()
@@ -79,6 +93,18 @@ const CharacterEditorScreen = () => {
     const updateCardDraft = (card: CharacterCard) => {
         if (!isDirty) setIsDirty(true)
         setCardDraft(card)
+    }
+
+    const [step, setStep] = useState(0)
+    const profile = parseProfile(cardDraft?.personality ?? '')
+    const setProfile = (key: string, text: string) => {
+        if (!cardDraft) return
+        const next = { ...profile, [key]: text }
+        const personality = profileKeys
+            .filter((k) => next[k])
+            .map((k) => `${k}: ${next[k]}`)
+            .join('\n')
+        updateCardDraft({ ...cardDraft, personality })
     }
 
     const handleSaveCharacterCard = async () => {
@@ -373,7 +399,15 @@ const CharacterEditorScreen = () => {
                                         level="primary"
                                     />
                                 </View>
+                                <ThemedButton
+                                    variant="secondary"
+                                    iconName="upload"
+                                    label="Subir foto de perfil"
+                                    onPress={handleImportImage}
+                                />
                                 <ThemedTextInput
+                                    label={`Nombre  ${cardDraft.name?.length ?? 0}/100`}
+                                    maxLength={Math.max(100, cardDraft.name?.length ?? 0)}
                                     onChangeText={(mes) => {
                                         updateCardDraft({
                                             ...cardDraft,
@@ -385,14 +419,15 @@ const CharacterEditorScreen = () => {
                             </View>
                         </View>
 
+                        {step === 0 ? (
+                        <>
                         <ThemedTextInput
                             scrollEnabled
-                            label={t('character.editor.metrics.descriptionTokens', {
-                                count: descriptionTokens,
-                            })}
+                            label={`Descripción  ${cardDraft.description?.length ?? 0}/500 · ${descriptionTokens} tokens`}
+                            maxLength={Math.max(500, cardDraft.description?.length ?? 0)}
                             multiline
                             viewStyle={styles.input}
-                            numberOfLines={16}
+                            numberOfLines={5}
                             onChangeText={(mes) => {
                                 updateCardDraft({
                                     ...cardDraft,
@@ -403,7 +438,8 @@ const CharacterEditorScreen = () => {
                         />
 
                         <ThemedTextInput
-                            label={t('character.editor.fields.firstMessage')}
+                            label={`Saludo  ${cardDraft.first_mes?.length ?? 0}/5000`}
+                            maxLength={Math.max(5000, cardDraft.first_mes?.length ?? 0)}
                             multiline
                             viewStyle={styles.input}
                             onChangeText={(mes) => {
@@ -415,6 +451,97 @@ const CharacterEditorScreen = () => {
                             value={cardDraft?.first_mes}
                             numberOfLines={16}
                         />
+                        <ListEditorSheet
+                            title={t('character.editor.fields.tags')}
+                            placeholder={t('character.editor.fields.tagsPlaceholder')}
+                            viewStyle={styles.input}
+                            commitMode="confirm"
+                            keyExtractor={(tag) => tag}
+                            labelExtractor={(tag) => tag}
+                            createItem={(text) => {
+                                const tag = text.trim()
+                                if (!tag) throw new Error(t('listEditor.emptyValueError'))
+                                return tag
+                            }}
+                            suggestions={data.map((item) => item.tag)}
+                            value={cardDraft?.tags.map((item) => item.tag.tag) ?? []}
+                            onChangeValue={(value) => {
+                                const newTags = value
+                                    .filter((v) => !cardDraft.tags.some((a) => a.tag.tag === v))
+                                    .map((a) => {
+                                        const existing = data.filter((item) => item.tag === a)?.[0]
+                                        if (existing) {
+                                            return { tag_id: existing.id, tag: existing }
+                                        }
+                                        return { tag_id: -1, tag: { tag: a, id: -1 } }
+                                    })
+                                updateCardDraft({
+                                    ...cardDraft,
+                                    tags: [
+                                        ...cardDraft.tags.filter((v) =>
+                                            value.some((a) => a === v.tag.tag)
+                                        ),
+                                        ...newTags,
+                                    ],
+                                })
+                            }}
+                        />
+                        <ThemedButton
+                            iconName="picture"
+                            variant="secondary"
+                            label="Subir imagen de fondo"
+                            onPress={() => Characters.actions.importCardBackground(characterId)}
+                        />
+                        </>
+                        ) : (
+                        <>
+                        <Text style={{ color: color.text._100, fontSize: 18 }}>Configuración avanzada</Text>
+                        <ThemedTextInput
+                            label="Apariencia"
+                            multiline
+                            viewStyle={styles.input}
+                            numberOfLines={4}
+                            value={profile['Apariencia']}
+                            onChangeText={(text) => setProfile('Apariencia', text)}
+                        />
+                        <ThemedTextInput
+                            label="Edad"
+                            multiline
+                            viewStyle={styles.input}
+                            numberOfLines={1}
+                            value={profile['Edad']}
+                            onChangeText={(text) => setProfile('Edad', text)}
+                        />
+                        <ThemedTextInput
+                            label="Género"
+                            multiline
+                            viewStyle={styles.input}
+                            numberOfLines={1}
+                            value={profile['Género']}
+                            onChangeText={(text) => setProfile('Género', text)}
+                        />
+                        <ThemedTextInput
+                            label="Personalidad"
+                            multiline
+                            viewStyle={styles.input}
+                            numberOfLines={4}
+                            value={profile['Personalidad']}
+                            onChangeText={(text) => setProfile('Personalidad', text)}
+                        />
+                        <ThemedTextInput
+                            label={t('character.editor.fields.scenario')}
+                            multiline
+                            viewStyle={styles.input}
+                            onChangeText={(mes) => {
+                                updateCardDraft({
+                                    ...cardDraft,
+                                    scenario: mes,
+                                })
+                            }}
+                            value={cardDraft?.scenario}
+                            numberOfLines={4}
+                        />
+
                         <View style={styles.input}>
                             <View
                                 style={{
@@ -515,34 +642,6 @@ const CharacterEditorScreen = () => {
                         </View>
 
                         <ThemedTextInput
-                            label={t('character.editor.fields.personality')}
-                            multiline
-                            viewStyle={styles.input}
-                            numberOfLines={4}
-                            onChangeText={(mes) => {
-                                updateCardDraft({
-                                    ...cardDraft,
-                                    personality: mes,
-                                })
-                            }}
-                            value={cardDraft?.personality}
-                        />
-
-                        <ThemedTextInput
-                            label={t('character.editor.fields.scenario')}
-                            multiline
-                            viewStyle={styles.input}
-                            onChangeText={(mes) => {
-                                updateCardDraft({
-                                    ...cardDraft,
-                                    scenario: mes,
-                                })
-                            }}
-                            value={cardDraft?.scenario}
-                            numberOfLines={4}
-                        />
-
-                        <ThemedTextInput
                             label={t('character.editor.fields.exampleMessages')}
                             multiline
                             viewStyle={styles.input}
@@ -556,40 +655,12 @@ const CharacterEditorScreen = () => {
                             numberOfLines={16}
                         />
 
-                        <ListEditorSheet
-                            title={t('character.editor.fields.tags')}
-                            placeholder={t('character.editor.fields.tagsPlaceholder')}
-                            viewStyle={styles.input}
-                            commitMode="confirm"
-                            keyExtractor={(tag) => tag}
-                            labelExtractor={(tag) => tag}
-                            createItem={(text) => {
-                                const tag = text.trim()
-                                if (!tag) throw new Error(t('listEditor.emptyValueError'))
-                                return tag
-                            }}
-                            suggestions={data.map((item) => item.tag)}
-                            value={cardDraft?.tags.map((item) => item.tag.tag) ?? []}
-                            onChangeValue={(value) => {
-                                const newTags = value
-                                    .filter((v) => !cardDraft.tags.some((a) => a.tag.tag === v))
-                                    .map((a) => {
-                                        const existing = data.filter((item) => item.tag === a)?.[0]
-                                        if (existing) {
-                                            return { tag_id: existing.id, tag: existing }
-                                        }
-                                        return { tag_id: -1, tag: { tag: a, id: -1 } }
-                                    })
-                                updateCardDraft({
-                                    ...cardDraft,
-                                    tags: [
-                                        ...cardDraft.tags.filter((v) =>
-                                            value.some((a) => a === v.tag.tag)
-                                        ),
-                                        ...newTags,
-                                    ],
-                                })
-                            }}
+                        </>
+                        )}
+                        <ThemedButton
+                            variant="secondary"
+                            label={step === 0 ? 'Siguiente: configuración avanzada' : 'Volver'}
+                            onPress={() => setStep(step === 0 ? 1 : 0)}
                         />
                     </KeyboardAwareScrollView>
                 )}
