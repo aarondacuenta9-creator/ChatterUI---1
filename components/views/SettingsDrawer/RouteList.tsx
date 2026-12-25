@@ -7,8 +7,10 @@ import { useMMKVBoolean } from 'react-native-mmkv'
 import Animated, { Easing, FadeInUp, SlideInLeft } from 'react-native-reanimated'
 
 import { EdgeFadeFlatList } from '@components/views/EdgeFade'
+import Drawer from '@components/views/Drawer'
 import { AppSettings } from '@lib/constants/appSettings'
 import { useAppMode } from '@lib/state/AppMode'
+import { Characters } from '@lib/state/characters'
 import { Theme } from '@lib/theme/ThemeManager'
 
 type ButtonData = {
@@ -28,6 +30,12 @@ const DrawerButton = ({ item, index }: DrawerButtonProps) => {
     const [expanded, setExpanded] = useState(false)
     const { color } = Theme.useTheme()
 
+    const createCharacter = async () => {
+        const id = await Characters.db.create.blankCard('Nuevo personaje')
+        await Characters.useCharacterState.getState().setCard(id)
+        router.push('/characterEditor')
+    }
+
     return (
         <Animated.View
             key={index}
@@ -37,8 +45,12 @@ const DrawerButton = ({ item, index }: DrawerButtonProps) => {
             <TouchableOpacity
                 style={styles.largeButton}
                 onPress={() => {
-                    if (Array.isArray(item.path)) setExpanded(!expanded)
-                    else router.push(item.path)
+                    if (Array.isArray(item.path)) return setExpanded(!expanded)
+                    if (item.path !== '/' && item.path !== '/characterEditor')
+                        return router.push(item.path)
+                    Drawer.useDrawerStore.getState().setShow(Drawer.ID.SETTINGS, false)
+                    router.dismissTo('/')
+                    if (item.path === '/characterEditor') createCharacter()
                 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <AntDesign size={24} name={item.icon ?? 'question'} color={color.text._400} />
@@ -121,62 +133,31 @@ const useStyles = () => {
     })
 }
 
-const getPaths = (remote: boolean, t: (input: string) => string): ButtonData[] => [
-    remote
-        ? {
-              name: t('navigation.api'),
-              path: '/connections',
-              icon: 'cloud-server',
-          }
-        : {
-              name: t('navigation.models'),
-              path: '/models',
-              icon: 'branches',
-          },
-    {
-        name: t('navigation.sampler'),
-        path: '/samplers',
-        icon: 'experiment',
-    },
-    {
-        name: t('navigation.formatting'),
-        path: '/formatting',
-        icon: 'font-colors',
-    },
-    {
-        name: t('navigation.dataSources'),
-        path: [
-            {
-                name: t('summary.settings'),
-                path: '/summarySettings',
-                icon: 'file-text',
-            },
-            {
-                name: t('navigation.lorebooks'),
-                path: '/lorebooks',
-                icon: 'book',
-            },
-        ],
-        icon: 'file-search',
-    },
-    {
-        name: t('navigation.tts'),
-        path: '/tts',
-        icon: 'sound',
-    },
-    {
-        name: t('navigation.logs'),
-        path: '/logs',
-        icon: 'code',
-    },
-    {
-        name: t('navigation.about'),
-        path: '/about',
-        icon: 'info-circle',
-    },
-    {
-        name: t('navigation.settings'),
-        path: '/settings',
-        icon: 'setting',
-    },
-]
+const getPaths = (remote: boolean, t: (input: string) => string): ButtonData[] => {
+    const api: ButtonData = { name: t('navigation.api'), path: '/connections', icon: 'cloud-server' }
+    const models: ButtonData = { name: t('navigation.models'), path: '/models', icon: 'branches' }
+    const advanced: ButtonData[] = [
+        { name: t('navigation.formatting'), path: '/formatting', icon: 'font-colors' },
+        { name: t('navigation.sampler'), path: '/samplers', icon: 'experiment' },
+        ...(remote ? [] : [api]),
+        {
+            name: t('navigation.dataSources'),
+            path: [
+                { name: t('summary.settings'), path: '/summarySettings', icon: 'file-text' },
+                { name: t('navigation.lorebooks'), path: '/lorebooks', icon: 'book' },
+            ],
+            icon: 'file-search',
+        },
+        { name: t('navigation.tts'), path: '/tts', icon: 'sound' },
+        { name: t('navigation.logs'), path: '/logs', icon: 'code' },
+        { name: t('navigation.about'), path: '/about', icon: 'info-circle' },
+    ]
+    return [
+        { name: 'Personajes', path: '/', icon: 'team' },
+        { name: 'Crear personaje', path: '/characterEditor', icon: 'user-add' },
+        { name: 'Mi persona', path: '/users', icon: 'user' },
+        remote ? api : models,
+        { name: t('navigation.settings'), path: '/settings', icon: 'setting' },
+        { name: 'Avanzado', path: advanced, icon: 'tool' },
+    ]
+}
