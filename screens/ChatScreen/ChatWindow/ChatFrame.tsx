@@ -44,6 +44,13 @@ const ChatFrame: React.FC<ChatFrameProps> = ({ children, index, isGenerating, is
 
     const rowDir = entry.is_user && alternate ? 'row-reverse' : 'row'
     const align = entry.is_user && alternate ? 'flex-end' : 'flex-start'
+    // Tus mensajes: la burbuja se ajusta al texto y queda a la derecha
+    const ownStyle =
+        entry.is_user && alternate
+            ? ({ alignSelf: 'flex-end', maxWidth: '85%' } as const)
+            : undefined
+    const body = <View style={ownStyle}>{children}</View>
+
     if (wide)
         return (
             <View
@@ -97,7 +104,7 @@ const ChatFrame: React.FC<ChatFrameProps> = ({ children, index, isGenerating, is
                         </View>
                     </View>
                 </View>
-                {children}
+                {body}
             </View>
         )
 
@@ -148,7 +155,7 @@ const ChatFrame: React.FC<ChatFrameProps> = ({ children, index, isGenerating, is
                         </Text>
                     </View>
                 </View>
-                {children}
+                {body}
             </View>
         </View>
     )
