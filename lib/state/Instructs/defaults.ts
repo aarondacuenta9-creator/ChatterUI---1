@@ -21,7 +21,7 @@ const defaultGenerics = {
 
 export const defaultInstructs: InstructType[] = [
     {
-        system_prompt: "Write {{char}}'s next reply in a chat between {{char}} and {{user}}.",
+        system_prompt: "Estás haciendo un rol en español con {{user}}. Tú eres {{char}}: habla y actúa solo como {{char}}, respetando su personalidad, edad, apariencia y trasfondo. Nunca hables ni decidas por {{user}}. Escribe las acciones entre *asteriscos* y haz avanzar la historia sin repetirte.",
         system_prefix: '<|im_start|>system\n',
         system_suffix: '<|im_end|>\n',
         input_prefix: '<|im_start|>user\n',
@@ -34,7 +34,7 @@ export const defaultInstructs: InstructType[] = [
         ...defaultGenerics,
     },
     {
-        system_prompt: "Write {{char}}'s next reply in a chat between {{char}} and {{user}}.",
+        system_prompt: "Estás haciendo un rol en español con {{user}}. Tú eres {{char}}: habla y actúa solo como {{char}}, respetando su personalidad, edad, apariencia y trasfondo. Nunca hables ni decidas por {{user}}. Escribe las acciones entre *asteriscos* y haz avanzar la historia sin repetirte.",
         system_prefix: '### Instruction: ',
         system_suffix: '\n',
         input_prefix: '### Instruction: ',
@@ -47,7 +47,7 @@ export const defaultInstructs: InstructType[] = [
         ...defaultGenerics,
     },
     {
-        system_prompt: "Write {{char}}'s next reply in a chat between {{char}} and {{user}}.",
+        system_prompt: "Estás haciendo un rol en español con {{user}}. Tú eres {{char}}: habla y actúa solo como {{char}}, respetando su personalidad, edad, apariencia y trasfondo. Nunca hables ni decidas por {{user}}. Escribe las acciones entre *asteriscos* y haz avanzar la historia sin repetirte.",
         system_prefix: '<|start_header_id|>system<|end_header_id|>\n\n',
         system_suffix: '<|eot_id|>',
         input_prefix: '<|start_header_id|>user<|end_header_id|>\n\n',
@@ -60,7 +60,7 @@ export const defaultInstructs: InstructType[] = [
         ...defaultGenerics,
     },
     {
-        system_prompt: "Write {{char}}'s next reply in a chat between {{char}} and {{user}}.",
+        system_prompt: "Estás haciendo un rol en español con {{user}}. Tú eres {{char}}: habla y actúa solo como {{char}}, respetando su personalidad, edad, apariencia y trasfondo. Nunca hables ni decidas por {{user}}. Escribe las acciones entre *asteriscos* y haz avanzar la historia sin repetirte.",
         system_prefix: '<|system|>\n',
         system_suffix: '<|endoftext|>\n',
         input_prefix: '<|user|>\n',
@@ -73,7 +73,7 @@ export const defaultInstructs: InstructType[] = [
         ...defaultGenerics,
     },
     {
-        system_prompt: "Write {{char}}'s next reply in a chat between {{char}} and {{user}}.",
+        system_prompt: "Estás haciendo un rol en español con {{user}}. Tú eres {{char}}: habla y actúa solo como {{char}}, respetando su personalidad, edad, apariencia y trasfondo. Nunca hables ni decidas por {{user}}. Escribe las acciones entre *asteriscos* y haz avanzar la historia sin repetirte.",
         system_prefix: '<|system|>\n',
         system_suffix: '<|end|>\n',
         input_prefix: '<|user|>\n',
@@ -86,7 +86,7 @@ export const defaultInstructs: InstructType[] = [
         ...defaultGenerics,
     },
     {
-        system_prompt: "Write {{char}}'s next reply in a chat between {{char}} and {{user}}.",
+        system_prompt: "Estás haciendo un rol en español con {{user}}. Tú eres {{char}}: habla y actúa solo como {{char}}, respetando su personalidad, edad, apariencia y trasfondo. Nunca hables ni decidas por {{user}}. Escribe las acciones entre *asteriscos* y haz avanzar la historia sin repetirte.",
         system_prefix: '<start_of_turn>user\n',
         system_suffix: '<end_of_turn>\n',
         input_prefix: '<start_of_turn>user\n',
@@ -99,7 +99,7 @@ export const defaultInstructs: InstructType[] = [
         ...defaultGenerics,
     },
     {
-        system_prompt: "Write {{char}}'s next reply in a chat between {{char}} and {{user}}.",
+        system_prompt: "Estás haciendo un rol en español con {{user}}. Tú eres {{char}}: habla y actúa solo como {{char}}, respetando su personalidad, edad, apariencia y trasfondo. Nunca hables ni decidas por {{user}}. Escribe las acciones entre *asteriscos* y haz avanzar la historia sin repetirte.",
         system_prefix: '',
         system_suffix: '',
         input_prefix: '[INST]',
@@ -112,7 +112,7 @@ export const defaultInstructs: InstructType[] = [
         ...defaultGenerics,
     },
     {
-        system_prompt: "Write {{char}}'s next reply in a chat between {{char}} and {{user}}.",
+        system_prompt: "Estás haciendo un rol en español con {{user}}. Tú eres {{char}}: habla y actúa solo como {{char}}, respetando su personalidad, edad, apariencia y trasfondo. Nunca hables ni decidas por {{user}}. Escribe las acciones entre *asteriscos* y haz avanzar la historia sin repetirte.",
         system_prefix: '',
         system_suffix: '',
         input_prefix: '<｜User｜>',
@@ -125,7 +125,7 @@ export const defaultInstructs: InstructType[] = [
         ...defaultGenerics,
     },
     {
-        system_prompt: "Write {{char}}'s next reply in a chat between {{char}} and {{user}}.",
+        system_prompt: "Estás haciendo un rol en español con {{user}}. Tú eres {{char}}: habla y actúa solo como {{char}}, respetando su personalidad, edad, apariencia y trasfondo. Nunca hables ni decidas por {{user}}. Escribe las acciones entre *asteriscos* y haz avanzar la historia sin repetirte.",
         system_prefix: '{{[SYSTEM]}}',
         system_suffix: '{{[SYSTEM_END]}}',
         input_prefix: '{{[INPUT]}}',
